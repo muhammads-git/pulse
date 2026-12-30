@@ -1,0 +1,18 @@
+Metadata-Version: 2.4
+Name: pulse-backend
+Version: 0.1.0
+Summary: Pulse API reliability monitoring backend
+Requires-Python: >=3.10
+Requires-Dist: alembic<2.0,>=1.13
+Requires-Dist: asyncpg<1.0,>=0.29
+Requires-Dist: email-validator<3.0,>=2.1
+Requires-Dist: fastapi<1.0,>=0.110
+Requires-Dist: pydantic-settings<3.0,>=2.2
+Requires-Dist: python-dotenv<2.0,>=1.0
+Requires-Dist: pwdlib[argon2]<1.0,>=0.2
+Requires-Dist: sqlalchemy[asyncio]<3.0,>=2.0
+Provides-Extra: test
+Requires-Dist: aiosqlite<1.0,>=0.20; extra == "test"
+Requires-Dist: httpx<1.0,>=0.27; extra == "test"
+Requires-Dist: pytest<9.0,>=8.0; extra == "test"
+Requires-Dist: pytest-asyncio<2.0,>=0.23; extra == "test"
