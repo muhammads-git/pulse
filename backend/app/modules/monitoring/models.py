@@ -29,6 +29,8 @@ class CheckOutcome(str, enum.Enum):
 
 
 class CheckResult(Base):
+    """Endpoint deletion is restricted while results exist to preserve history."""
+
     __tablename__ = "check_results"
     __table_args__ = (
         CheckConstraint(
