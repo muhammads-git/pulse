@@ -9,7 +9,7 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
-    database_url: str
+    database_url: str 
     environment: Literal["development", "production", "test"] = "development"
     session_ttl_seconds: int = 60 * 60 * 24 * 7
 
