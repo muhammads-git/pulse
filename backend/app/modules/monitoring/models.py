@@ -1,5 +1,6 @@
 import enum
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -16,6 +17,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
+if TYPE_CHECKING:
+    from app.modules.endpoints.models import Endpoint
+
 
 class CheckOutcome(str, enum.Enum):
     SUCCESS = "success"
@@ -30,6 +34,10 @@ class CheckResult(Base):
         CheckConstraint(
             "duration_ms IS NULL OR duration_ms >= 0",
             name="ck_check_results_duration_nonnegative",
+        ),
+        CheckConstraint(
+            "status_code IS NULL OR (status_code >= 100 AND status_code <= 599)",
+            name="ck_check_results_status_code",
         ),
     )
 
@@ -59,6 +67,3 @@ class CheckResult(Base):
     content_type: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     endpoint: Mapped["Endpoint"] = relationship(back_populates="check_results")
-
-
-from app.modules.endpoints.models import Endpoint  # noqa: E402

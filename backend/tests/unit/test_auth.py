@@ -1,4 +1,5 @@
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from uuid import UUID
 
 import pytest
 from httpx import AsyncClient
@@ -119,9 +120,9 @@ async def test_expired_and_revoked_sessions_are_rejected(
     auth_session = await db_session.scalar(select(Session))
     assert auth_session is not None
     if session_state == "expired":
-        auth_session.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+        auth_session.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
     else:
-        auth_session.revoked_at = datetime.now(UTC)
+        auth_session.revoked_at = datetime.now(timezone.utc)
     await db_session.commit()
 
     response = await client.get("/endpoints")
@@ -180,7 +181,7 @@ async def test_user_cannot_read_another_users_endpoint(
     )
     assert create_response.status_code == 201
     endpoint_id = create_response.json()["id"]
-    endpoint = await db_session.get(Endpoint, endpoint_id)
+    endpoint = await db_session.get(Endpoint, UUID(endpoint_id))
     assert endpoint is not None
 
     await register(client, "another@example.com")

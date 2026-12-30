@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -16,12 +17,20 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
+if TYPE_CHECKING:
+    from app.modules.auth.models import User
+    from app.modules.monitoring.models import CheckResult
+
 
 class Endpoint(Base):
     __tablename__ = "endpoints"
     __table_args__ = (
         CheckConstraint("check_interval >= 60", name="ck_endpoints_check_interval_min"),
         CheckConstraint("timeout > 0", name="ck_endpoints_timeout_positive"),
+        CheckConstraint(
+            "method IN ('GET', 'HEAD', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE')",
+            name="ck_endpoints_method",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -47,8 +56,5 @@ class Endpoint(Base):
 
     user: Mapped["User"] = relationship(back_populates="endpoints")
     check_results: Mapped[list["CheckResult"]] = relationship(
-        back_populates="endpoint", passive_deletes=True
+        back_populates="endpoint", passive_deletes="all"
     )
-
-
-from app.modules.auth.models import User  # noqa: E402

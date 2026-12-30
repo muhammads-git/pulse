@@ -60,6 +60,10 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.CheckConstraint("check_interval >= 60", name="ck_endpoints_check_interval_min"),
         sa.CheckConstraint("timeout > 0", name="ck_endpoints_timeout_positive"),
+        sa.CheckConstraint(
+            "method IN ('GET', 'HEAD', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE')",
+            name="ck_endpoints_method",
+        ),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
     )
@@ -80,6 +84,10 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "duration_ms IS NULL OR duration_ms >= 0",
             name="ck_check_results_duration_nonnegative",
+        ),
+        sa.CheckConstraint(
+            "status_code IS NULL OR (status_code >= 100 AND status_code <= 599)",
+            name="ck_check_results_status_code",
         ),
         sa.CheckConstraint(
             "outcome IN ('success', 'unexpected_status', 'timeout', 'connection_error')",

@@ -1,10 +1,14 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, String, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+
+if TYPE_CHECKING:
+    from app.modules.endpoints.models import Endpoint
 
 
 class User(Base):
@@ -22,7 +26,7 @@ class User(Base):
         back_populates="user", cascade="all, delete-orphan", passive_deletes=True
     )
     endpoints: Mapped[list["Endpoint"]] = relationship(
-        back_populates="user", passive_deletes=True
+        back_populates="user", cascade="all, delete", passive_deletes=True
     )
 
 
@@ -42,6 +46,3 @@ class Session(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     user: Mapped[User] = relationship(back_populates="sessions")
-
-
-from app.modules.endpoints.models import Endpoint  # noqa: E402

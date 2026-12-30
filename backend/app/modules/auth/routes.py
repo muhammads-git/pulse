@@ -1,5 +1,5 @@
 import hmac
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -36,6 +36,8 @@ def require_csrf(request: Request) -> None:
     if (
         not cookie_token
         or not header_token
+        or not cookie_token.isascii()
+        or not header_token.isascii()
         or not hmac.compare_digest(cookie_token, header_token)
     ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="CSRF validation failed")
@@ -104,7 +106,7 @@ async def login(
         )
 
     token = create_session_token()
-    expires_at = datetime.now(UTC) + timedelta(seconds=settings.session_ttl_seconds)
+    expires_at = datetime.now(timezone.utc) + timedelta(seconds=settings.session_ttl_seconds)
     db.add(
         AuthSession(
             user_id=user.id,
@@ -144,11 +146,11 @@ async def get_current_session(
 
     expires_at = auth_session.expires_at
     if expires_at.tzinfo is None:
-        expires_at = expires_at.replace(tzinfo=UTC)
-    if expires_at <= datetime.now(UTC):
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at <= datetime.now(timezone.utc):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_UNAUTHORIZED)
 
-    auth_session.last_used_at = datetime.now(UTC)
+    auth_session.last_used_at = datetime.now(timezone.utc)
     await db.commit()
     return auth_session
 
@@ -170,7 +172,7 @@ async def logout(
     auth_session: Annotated[AuthSession, Depends(get_current_session)],
     _user: Annotated[User, Depends(get_current_user)],
 ) -> None:
-    auth_session.revoked_at = datetime.now(UTC)
+    auth_session.revoked_at = datetime.now(timezone.utc)
     await db.commit()
     response.delete_cookie(
         key=SESSION_COOKIE,
