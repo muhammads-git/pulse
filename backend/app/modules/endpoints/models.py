@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     Uuid,
     func,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -43,7 +44,9 @@ class Endpoint(Base):
     check_interval: Mapped[int] = mapped_column(Integer, nullable=False)
     timeout: Mapped[float] = mapped_column(nullable=False)
     expected_status_codes: Mapped[list[int]] = mapped_column(JSON, nullable=False)
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_active: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=true(), nullable=False
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

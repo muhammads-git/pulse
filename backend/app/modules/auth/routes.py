@@ -105,7 +105,7 @@ async def login(
             headers={"WWW-Authenticate": "Cookie"},
         )
 
-    token = create_session_token()
+    token = create_session_token()  # token
     expires_at = datetime.now(timezone.utc) + timedelta(seconds=settings.session_ttl_seconds)
     db.add(
         AuthSession(

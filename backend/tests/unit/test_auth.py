@@ -87,6 +87,7 @@ async def test_login_stores_only_hash_and_sets_protected_cookie(
     assert stored_session is not None
     assert stored_session.token_hash == hash_session_token(token)
     assert token not in stored_session.token_hash
+    assert token not in response.text
     assert SESSION_COOKIE in response.headers["set-cookie"]
     cookie_header = response.headers["set-cookie"].lower()
     assert "httponly" in cookie_header
