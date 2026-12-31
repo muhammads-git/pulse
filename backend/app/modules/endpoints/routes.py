@@ -19,9 +19,7 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 @router.post("", response_model=EndpointRead, status_code=status.HTTP_201_CREATED)
-async def create_endpoint(
-    payload: EndpointCreate, db: DatabaseSession, current_user: CurrentUser
-) -> Endpoint:
+async def create_endpoint(payload: EndpointCreate, db: DatabaseSession, current_user: CurrentUser) -> Endpoint:
     endpoint = Endpoint(
         user_id=current_user.id,
         name=payload.name,
