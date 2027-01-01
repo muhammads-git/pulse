@@ -28,8 +28,12 @@ session, so the frontend takes a newly registered user to sign in.
 
 - `GET /auth/csrf`, `POST /auth/register`, `POST /auth/login`, and
   `POST /auth/logout`
-- `GET /endpoints`, `POST /endpoints`, and `GET /endpoints/{endpoint_id}`
+- `GET /endpoints`, `POST /endpoints`, `GET /endpoints/{endpoint_id}`, and
+  `PATCH /endpoints/{endpoint_id}`
 
-The current API does not provide endpoint update/deletion, a current-user
-profile route, or monitoring metrics/check history. The UI does not simulate
-those features.
+Endpoint configuration includes optional `headers` and `query_params` maps.
+Empty maps are sent as `null`; populated maps use string keys and values.
+
+The current API does not provide endpoint deletion, a current-user profile
+route, or monitoring metrics/check history. The UI does not simulate those
+features.

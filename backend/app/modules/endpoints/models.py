@@ -41,9 +41,12 @@ class Endpoint(Base):
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     url: Mapped[str] = mapped_column(String(2048), nullable=False)
     method: Mapped[str] = mapped_column(String(10), nullable=False)
+    
     check_interval: Mapped[int] = mapped_column(Integer, nullable=False)
     timeout: Mapped[float] = mapped_column(nullable=False)
     expected_status_codes: Mapped[list[int]] = mapped_column(JSON, nullable=False)
+    headers: Mapped[dict[str, str] | None] = mapped_column(JSON, nullable=True, default=None)
+    query_params: Mapped[dict[str, str] | None] = mapped_column(JSON, nullable=True, default=None)
     is_active: Mapped[bool] = mapped_column(
         Boolean, default=True, server_default=true(), nullable=False
     )

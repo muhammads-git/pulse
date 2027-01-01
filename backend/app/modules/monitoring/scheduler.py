@@ -14,8 +14,8 @@ async def get_active_endpoints(db):
    return result.scalars().all()
 
 
-# schedule endpoints as per their check interval...
 
+# schedule endpoints as per their check interval...
 async def schedule_endpoint_checks():
    endpoints = await get_active_endpoints()
 
@@ -23,3 +23,5 @@ async def schedule_endpoint_checks():
       schedular.add_job(...,
                         trigger='interval',
                         seconds=endpoint.check_interval)
+
+

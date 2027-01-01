@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Clock3, Globe2, Timer } from "lucide-react";
+import { ArrowUpRight, Clock3, Globe2, Pencil, Timer } from "lucide-react";
 
 import { EndpointStatus } from "@/components/endpoint-status";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +49,7 @@ export function EndpointList({ endpoints }: { endpoints: EndpointRead[] }) {
                 <th className="px-4 py-3.5 font-medium">Timeout</th>
                 <th className="px-4 py-3.5 font-medium">Status</th>
                 <th className="px-4 py-3.5 font-medium">Added</th>
+                <th className="px-4 py-3.5 font-medium"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -78,6 +79,17 @@ export function EndpointList({ endpoints }: { endpoints: EndpointRead[] }) {
                   <td className="px-4 py-4 text-xs text-slate-500">
                     {formatDate(endpoint.created_at)}
                   </td>
+                  <td className="px-4 py-4 text-right">
+                    <Button asChild size="sm" variant="ghost">
+                      <Link
+                        aria-label={`Edit ${endpoint.name}`}
+                        href={`/endpoints/${encodeURIComponent(endpoint.id)}/edit`}
+                      >
+                        <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                        Edit
+                      </Link>
+                    </Button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -100,12 +112,25 @@ export function EndpointList({ endpoints }: { endpoints: EndpointRead[] }) {
                   <Globe2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{endpoint.url}</span>
                 </a>
+                <p className="mt-1 text-[11px] text-slate-400">
+                  {(endpoint.headers ? Object.keys(endpoint.headers).length : 0)} headers ·{" "}
+                  {(endpoint.query_params ? Object.keys(endpoint.query_params).length : 0)} query parameters
+                </p>
               </div>
               <EndpointStatus active={endpoint.is_active} />
             </div>
             <div className="mt-3 flex items-center gap-2">
               <Badge className="font-mono text-[10px]">{endpoint.method}</Badge>
               <span className="text-xs text-slate-400">Added {formatDate(endpoint.created_at)}</span>
+              <Button asChild className="ml-auto" size="sm" variant="secondary">
+                <Link
+                  aria-label={`Edit ${endpoint.name}`}
+                  href={`/endpoints/${encodeURIComponent(endpoint.id)}/edit`}
+                >
+                  <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                  Edit
+                </Link>
+              </Button>
             </div>
             <EndpointDetails endpoint={endpoint} />
           </Card>
@@ -113,7 +138,7 @@ export function EndpointList({ endpoints }: { endpoints: EndpointRead[] }) {
       </div>
       <p className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
         <span>Showing {endpoints.length} {endpoints.length === 1 ? "endpoint" : "endpoints"}</span>
-        <span>Editing and deletion aren&apos;t available in the current API.</span>
+        <span>Delete isn&apos;t available in the current API.</span>
       </p>
       <div className="mt-5 md:hidden">
         <Button asChild variant="secondary">

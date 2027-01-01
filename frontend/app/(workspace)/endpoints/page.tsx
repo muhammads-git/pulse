@@ -16,11 +16,17 @@ import { useEndpoints } from "@/lib/hooks/use-endpoints";
 export default function EndpointsPage() {
   const router = useRouter();
   const { endpoints, loading, error, reload } = useEndpoints();
-  const [createdNotice, setCreatedNotice] = useState(false);
+  const [savedNotice, setSavedNotice] = useState("");
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("created")) {
-      setCreatedNotice(true);
+    const search = new URLSearchParams(window.location.search);
+    const notice = search.has("created")
+      ? "Endpoint added to your inventory."
+      : search.has("updated")
+        ? "Endpoint configuration updated."
+        : "";
+    if (notice) {
+      setSavedNotice(notice);
       router.replace("/endpoints", { scroll: false });
     }
   }, [router]);
@@ -41,9 +47,9 @@ export default function EndpointsPage() {
         }
       />
 
-      {createdNotice ? (
+      {savedNotice ? (
         <div className="mb-5 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
-          Endpoint added to your inventory.
+          {savedNotice}
         </div>
       ) : null}
 
